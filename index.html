@@ -152,8 +152,8 @@
   <section class="screen active" data-screen="intro">
     <button class="close-btn" data-decline type="button" aria-label="Kapat">×</button>
     <div class="content">
-      <h1>Yaaa gelmişsiin 🙃🥳</h1>
-      <p class="sub">Senin için de uygun bir zamanda görüşebilir miyiz?</p>
+      <h1>Tekrar selaaaam 🙃🥳</h1>
+      <p class="sub">Yarın akşam planın yoksa bana zaman ayırabilir misin?</p>
       <div class="actions">
         <button class="btn-ghost" id="btnNo" type="button">Nope 😒</button>
         <button class="btn-primary" id="btnYes" type="button">Neden olmasın? 🥳</button>
@@ -173,12 +173,12 @@
   <section class="screen" data-screen="type">
     <button class="close-btn" data-decline type="button" aria-label="Kapat">×</button>
     <div class="content">
-      <h1>İnanmıyorum, evet dedinn 🥹🥰</h1>
+      <h1>Yaaa, evet diyeceğini biliyordummm 🥹🥰</h1>
       <p class="sub">Nasıl bir yer tercih edersin?</p>
       <div class="cards" id="typeCards">
-        <button class="pickcard" data-value="Kahve" type="button"><span class="emoji">☕</span>Kahve</button>
+        <button class="pickcard" data-value="Cafe/Pub" type="button"><span class="emoji">🍻</span>Cafe/Pub</button>
         <button class="pickcard" data-value="Yemek" type="button"><span class="emoji">🍽️</span>Yemek</button>
-        <button class="pickcard" data-value="Yürüyüş" type="button"><span class="emoji">👫</span>Yürüyüş</button>
+        <button class="pickcard" data-value="Konser" type="button"><span class="emoji">🎤</span>Konser</button>
         <button class="pickcard joke" id="jokeCard" type="button"><span class="emoji">🪂</span><span id="jokeText">bungee jumping</span></button>
       </div>
     </div>
@@ -188,12 +188,7 @@
   <section class="screen" data-screen="datetime">
     <button class="close-btn" data-decline type="button" aria-label="Kapat">×</button>
     <div class="content">
-      <h1>Senin için ne zaman uygun?</h1>
-      <p class="sub">Sana en rahat gelen günü ve saati seç.</p>
-      <div class="field">
-        <label>Gün</label>
-        <div class="days-row" id="daysRow"></div>
-      </div>
+      <h1>Senin için en uygun saat?</h1>
       <div class="field">
         <label>Saat</label>
         <div class="days-row" id="timeRow"></div>
@@ -217,7 +212,7 @@
     <div class="content">
       <h1>anlaştık, orada olacağım 🥳🥳🥳</h1>
       <div class="ticket" id="ticketBox">
-        <div class="ticket-row editable" data-field="gun"><span class="k">Gün</span><span class="v" id="sumGun">—</span></div>
+        <div class="ticket-row"><span class="k">Gün</span><span class="v" id="sumGun">18 Aralık Cuma</span></div>
         <div class="ticket-row editable" data-field="saat"><span class="k">Saat</span><span class="v" id="sumSaat">—</span></div>
         <div class="ticket-row editable" data-field="yer"><span class="k">Yer</span><span class="v" id="sumYer">—</span></div>
       </div>
@@ -243,13 +238,16 @@
   const TG_CHAT_ID = "8354967071";
 
   const VENUE_OPTIONS = {
-    'Kahve': ['Kıtır', 'Labebe', 'Budakaltı'],
-    'Yemek': ['Varuna', 'Louise', 'ChefBros'],
-    'Yürüyüş': ['Seğmenler Parkı', 'Kuğulu Park', 'Tunus Caddesi']
+    'Cafe/Pub': ['Bahçeşehir · North Shield', 'Ataköy · Mantar', 'Beşiktaş · United'],
+    'Yemek': ["Bahçeşehir · D'ORO", 'İstiklal · Ravouna', 'Kadıköy · AIDA'],
+    'Konser': ['Küçükçiftlik Park · Hande Yener', 'Ataköy Marina · Emre Altuğ', 'JJ Arena · İrem Derici']
   };
-  const TYPE_EMOJI = { 'Kahve':'☕', 'Yemek':'🍽️', 'Yürüyüş':'👫' };
+  const TYPE_EMOJI = { 'Cafe/Pub':'🍻', 'Yemek':'🍽️', 'Konser':'🎤' };
 
-  const state = { type: null, date: null, time: null, venue: null };
+  // gün sabit: yarın akşam
+  const FIXED_DATE_LABEL = '18 Aralık Cuma';
+
+  const state = { type: null, time: null, venue: null };
   const order = ['intro','type','datetime','venue','summary'];
   const screens = Object.fromEntries([...document.querySelectorAll('.screen')].map(s => [s.dataset.screen, s]));
 
@@ -477,36 +475,9 @@
     setTimeout(() => { jokeText.textContent = original; jokeBusy = false; }, 2200);
   });
 
-  // ekran 3 — tarih / saat
-  function getNextDays(n){
-    const dayNames = ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
-    const days = [];
-    const now = new Date();
-    for(let i=0;i<n;i++){
-      const d = new Date(now);
-      d.setDate(now.getDate()+i);
-      const iso = d.toISOString().split('T')[0];
-      const label = i===0 ? 'Bugün' : dayNames[d.getDay()];
-      days.push({ iso, label, num: d.getDate() });
-    }
-    return days;
-  }
-  const daysRow = document.getElementById('daysRow');
-  getNextDays(5).forEach(d => {
-    const el = document.createElement('button');
-    el.className = 'day-pill';
-    el.type = 'button';
-    el.innerHTML = `<div class="dname">${d.label}</div><div class="dnum">${d.num}</div>`;
-    el.addEventListener('click', () => {
-      daysRow.querySelectorAll('.day-pill').forEach(p => p.classList.remove('selected'));
-      el.classList.add('selected');
-      state.date = d.iso;
-      maybeAdvanceFromDatetime();
-    });
-    daysRow.appendChild(el);
-  });
+  // ekran 3 — saat (gün sabit)
   const timeRow = document.getElementById('timeRow');
-  const TIME_OPTIONS = ['13:10', '19:00', '21:00'];
+  const TIME_OPTIONS = ['19:00', '20:00', '21:00'];
   TIME_OPTIONS.forEach(t => {
     const el = document.createElement('button');
     el.className = 'day-pill';
@@ -516,15 +487,10 @@
       timeRow.querySelectorAll('.day-pill').forEach(p => p.classList.remove('selected'));
       el.classList.add('selected');
       state.time = t;
-      maybeAdvanceFromDatetime();
+      setTimeout(() => show('venue'), 350);
     });
     timeRow.appendChild(el);
   });
-  function maybeAdvanceFromDatetime(){
-    if (state.date && state.time){
-      setTimeout(() => show('venue'), 350);
-    }
-  }
 
   // ekran 4 — yer seçimi
   const venueCards = document.getElementById('venueCards');
@@ -549,13 +515,8 @@
   }
 
   // ekran 5 — özet
-  function formatDate(iso){
-    if (!iso) return '—';
-    const d = new Date(iso + 'T00:00:00');
-    return d.toLocaleDateString('tr-TR', { day:'numeric', month:'long', weekday:'long' });
-  }
   function fillSummary(){
-    document.getElementById('sumGun').textContent = formatDate(state.date);
+    document.getElementById('sumGun').textContent = FIXED_DATE_LABEL;
     document.getElementById('sumSaat').textContent = state.time || '—';
     document.getElementById('sumYer').textContent = state.venue || '—';
   }
@@ -574,20 +535,7 @@
 
   function openPicker(field){
     pickerBody.innerHTML = '';
-    if (field === 'gun'){
-      pickerTitle.textContent = 'Gün seç';
-      const wrap = document.createElement('div');
-      wrap.className = 'days-row';
-      getNextDays(5).forEach(d => {
-        const el = document.createElement('button');
-        el.type = 'button';
-        el.className = 'day-pill' + (d.iso === state.date ? ' selected' : '');
-        el.innerHTML = `<div class="dname">${d.label}</div><div class="dnum">${d.num}</div>`;
-        el.addEventListener('click', () => { state.date = d.iso; fillSummary(); closeModal(); });
-        wrap.appendChild(el);
-      });
-      pickerBody.appendChild(wrap);
-    } else if (field === 'saat'){
+    if (field === 'saat'){
       pickerTitle.textContent = 'Saat seç';
       const wrap = document.createElement('div');
       wrap.className = 'days-row';
@@ -620,7 +568,7 @@
   }
 
   function buildMessage(){
-    return `Merhaba! 🥳 ${formatDate(state.date)}, saat ${state.time || '—'} için ${state.venue || '—'} bana uyar!`;
+    return `Merhaba! 🥳 ${FIXED_DATE_LABEL}, saat ${state.time || '—'} için ${state.venue || '—'} bana uyar!`;
   }
   document.getElementById('btnTelegram').addEventListener('click', async (e) => {
     const btn = e.currentTarget;
